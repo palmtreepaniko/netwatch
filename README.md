@@ -123,30 +123,7 @@ Replace the placeholder with your own webhook URL.
 
 **Never publish your webhook URL or other private credentials.**
 
-### 4. Configure the private admin account
-
-Netwatch has one private administrator account. There is no public sign-up. Set these environment variables before starting Flask:
-
-```powershell
-$env:FLASK_SECRET_KEY = python -c "import secrets; print(secrets.token_hex(32))"
-$env:ADMIN_USERNAME = "admin"
-```
-
-Generate a password hash (enter your password when prompted):
-
-```powershell
-python -c "from werkzeug.security import generate_password_hash; print(generate_password_hash(input('Admin password: ')))"
-```
-
-Copy the generated hash into this variable:
-
-```powershell
-$env:ADMIN_PASSWORD_HASH = "PASTE_GENERATED_HASH_HERE"
-```
-
-Keep these values private. For hosting, configure the same variables in your backend service environment. If the frontend and backend use different production domains, also set `FRONTEND_ORIGIN` to the exact frontend origin and enable secure cross-site cookies with `SESSION_COOKIE_SAMESITE=None` and `SESSION_COOKIE_SECURE=true`.
-
-### 5. Start the Flask backend
+### 4. Start the Flask backend
 
 ```bash
 python app.py
@@ -156,7 +133,7 @@ Backend address:
 
 `http://localhost:5000`
 
-### 6. Start the React frontend
+### 5. Start the React frontend
 
 Open another terminal:
 
