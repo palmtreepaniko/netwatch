@@ -21,7 +21,8 @@ import {
 import { MdDelete } from "react-icons/md";
 import MiniStatistics from "components/card/MiniStatistics";
 
-const API = "http://127.0.0.1:5000";
+const API = process.env.REACT_APP_API_URL || "http://127.0.0.1:5000";
+const apiFetch = (url, options = {}) => fetch(url, { ...options, credentials: "include" });
 
 export default function Dashboard({ devicesPage = false } = {}) {
   const [searchParams] = useSearchParams();
@@ -87,7 +88,7 @@ const errorColor = useColorModeValue("red.600", "red.100");
       const stats = {};
 
       for (const device of deviceList) {
-        const response = await fetch(
+        const response = await apiFetch(
           `${API}/api/devices/${device.id}/stats`
         );
 
@@ -105,7 +106,7 @@ const errorColor = useColorModeValue("red.600", "red.100");
   // Load devices and their latest monitoring results
   const loadDevices = useCallback(async () => {
     try {
-      const response = await fetch(`${API}/api/devices`);
+      const response = await apiFetch(`${API}/api/devices`);
 
       if (!response.ok) {
         throw new Error("Could not load devices.");
@@ -120,7 +121,7 @@ const errorColor = useColorModeValue("red.600", "red.100");
       await Promise.all(
         data.map(async (device) => {
           try {
-            const historyResponse = await fetch(
+            const historyResponse = await apiFetch(
               `${API}/api/devices/${device.id}/history`
             );
 
@@ -172,7 +173,7 @@ const errorColor = useColorModeValue("red.600", "red.100");
     }
 
     try {
-      const response = await fetch(`${API}/devices/add`, {
+      const response = await apiFetch(`${API}/devices/add`, {
         method: "POST",
         headers: {
           "Content-Type": "application/x-www-form-urlencoded",
@@ -207,7 +208,7 @@ const errorColor = useColorModeValue("red.600", "red.100");
     }
 
     try {
-      const response = await fetch(`${API}/api/devices/${id}`, {
+      const response = await apiFetch(`${API}/api/devices/${id}`, {
         method: "DELETE",
       });
 
@@ -247,7 +248,7 @@ const errorColor = useColorModeValue("red.600", "red.100");
     }));
 
     try {
-      const response = await fetch(`${API}/api/devices/${id}/check`, {
+      const response = await apiFetch(`${API}/api/devices/${id}/check`, {
         method: "POST",
       });
 
@@ -276,7 +277,7 @@ const errorColor = useColorModeValue("red.600", "red.100");
   // Load monitoring history
   const loadHistory = async (id) => {
     try {
-      const response = await fetch(`${API}/api/devices/${id}/history`);
+      const response = await apiFetch(`${API}/api/devices/${id}/history`);
 
       if (!response.ok) {
         throw new Error("Could not load history.");
@@ -319,7 +320,7 @@ const errorColor = useColorModeValue("red.600", "red.100");
       return;
     }
     try {
-      const response = await fetch(`${API}/api/devices/${deviceId}/services`, {
+      const response = await apiFetch(`${API}/api/devices/${deviceId}/services`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name: serviceName, port }),
@@ -339,7 +340,7 @@ const errorColor = useColorModeValue("red.600", "red.100");
   const deleteService = async (serviceId) => {
     if (!window.confirm("Delete this TCP service monitor?")) return;
     try {
-      const response = await fetch(`${API}/api/services/${serviceId}`, { method: "DELETE" });
+      const response = await apiFetch(`${API}/api/services/${serviceId}`, { method: "DELETE" });
       if (!response.ok) throw new Error("Could not delete TCP service.");
       await loadDevices();
     } catch (error) {
@@ -350,7 +351,7 @@ const errorColor = useColorModeValue("red.600", "red.100");
   const checkService = async (serviceId) => {
     setServiceChecking((p) => ({ ...p, [serviceId]: true }));
     try {
-      const response = await fetch(`${API}/api/services/${serviceId}/check`, { method: "POST" });
+      const response = await apiFetch(`${API}/api/services/${serviceId}/check`, { method: "POST" });
       if (!response.ok) throw new Error("TCP service check failed.");
       await loadDevices();
     } catch (error) {
