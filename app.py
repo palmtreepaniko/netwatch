@@ -23,12 +23,16 @@ app.config.update(
     PERMANENT_SESSION_LIFETIME=60 * 60 * 12,
 )
 
+allowed_origins = {
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+}
+if os.environ.get("FRONTEND_ORIGIN"):
+    allowed_origins.add(os.environ["FRONTEND_ORIGIN"].rstrip("/"))
+
 CORS(
     app,
-    resources={r"/*": {"origins": [
-        "http://localhost:3000",
-        "http://127.0.0.1:3000",
-    ]}},
+    resources={r"/*": {"origins": list(allowed_origins)}},
     supports_credentials=True,
 )
 
@@ -40,6 +44,11 @@ start_monitoring()
 def require_admin_login():
     if request.method == "OPTIONS":
         return None
+
+    if request.method in {"POST", "PUT", "PATCH", "DELETE"}:
+        origin = request.headers.get("Origin")
+        if origin and origin.rstrip("/") not in allowed_origins:
+            return jsonify({"error": "Request origin is not allowed"}), 403
 
     public_endpoints = {"login", "auth_status", "logout"}
     if request.endpoint in public_endpoints:
