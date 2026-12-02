@@ -2,9 +2,9 @@ import React from "react";
 import { Icon } from "@chakra-ui/react";
 import { MdBarChart, MdHome } from "react-icons/md";
 
-// Admin Imports
 import MainDashboard from "views/admin/default";
 import DataTables from "views/admin/dataTables";
+import SignIn from "views/auth/signIn";
 
 const routes = [
   {
@@ -20,6 +20,12 @@ const routes = [
     path: "/data-tables",
     icon: <Icon as={MdBarChart} width="20px" height="20px" color="inherit" />,
     component: <DataTables />,
+  },
+  {
+    name: "Sign In",
+    layout: "/auth",
+    path: "/sign-in/default",
+    component: <SignIn />,
   },
 ];
 
