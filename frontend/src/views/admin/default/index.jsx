@@ -22,7 +22,7 @@ import MiniStatistics from "components/card/MiniStatistics";
 
 const API = "http://127.0.0.1:5000";
 
-export default function Dashboard() {
+export default function Dashboard({ devicesPage = false } = {}) {
   const [devices, setDevices] = useState([]);
   const [selectedDevice, setSelectedDevice] = useState(null);
   const [deviceStats, setDeviceStats] = useState({});
@@ -391,7 +391,7 @@ const errorColor = useColorModeValue("red.600", "red.100");
       <Box pt={{ base: "120px", md: "80px" }}>
         <Flex align="center" gap="12px" mb="25px" wrap="wrap">
           <Button variant="outline" borderRadius="12px" onClick={() => setSelectedDevice(null)}>
-            Back to Network Overview
+            {devicesPage ? "Back to Devices" : "Back to Network Overview"}
           </Button>
           <Box flex="1">
             <Heading size="lg" color={textColor}>{device.name}</Heading>
@@ -517,11 +517,11 @@ const errorColor = useColorModeValue("red.600", "red.100");
       >
         <Box>
           <Heading size="lg" color={textColor}>
-            Network Overview
+            {devicesPage ? "Network Devices" : "Network Overview"}
           </Heading>
 
           <Text color="gray.500" mt="5px">
-            Monitor and manage your network devices.
+            {devicesPage ? "View and manage your registered network devices." : "Monitor and manage your network devices."}
           </Text>
         </Box>
 
@@ -558,20 +558,24 @@ const errorColor = useColorModeValue("red.600", "red.100");
   </Box>
 )}
 
-      {/* Statistics */}
-      <SimpleGrid
-        columns={{ base: 1, md: 2, lg: 4 }}
-        gap="20px"
-        mb="25px"
-      >
-        <MiniStatistics name="Total Devices" value={total} />
-        <MiniStatistics name="Online Devices" value={online} />
-        <MiniStatistics name="Offline Devices" value={offline} />
-        <MiniStatistics
-          name="Average Latency"
-          value={`${averageLatency} ms`}
-        />
-      </SimpleGrid>
+      {!devicesPage && (
+        <>
+        {/* Statistics */}
+        <SimpleGrid
+          columns={{ base: 1, md: 2, lg: 4 }}
+          gap="20px"
+          mb="25px"
+        >
+          <MiniStatistics name="Total Devices" value={total} />
+          <MiniStatistics name="Online Devices" value={online} />
+          <MiniStatistics name="Offline Devices" value={offline} />
+          <MiniStatistics
+            name="Average Latency"
+            value={`${averageLatency} ms`}
+          />
+        </SimpleGrid>
+        </>
+      )}
 
       {/* Add device form */}
       {showForm && (
@@ -632,6 +636,8 @@ const errorColor = useColorModeValue("red.600", "red.100");
         </Box>
       )}
 
+      {devicesPage && (
+      <>
       {/* Devices section */}
       <Box
         bg={cardBg}
@@ -783,6 +789,8 @@ const errorColor = useColorModeValue("red.600", "red.100");
           </Box>
         )}
       </Box>
+      </>
+      )}
     </Box>
   );
 }
