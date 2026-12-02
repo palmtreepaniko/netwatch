@@ -1,5 +1,6 @@
 
 import React, { useCallback, useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 
 import {
   Badge,
@@ -23,6 +24,8 @@ import MiniStatistics from "components/card/MiniStatistics";
 const API = "http://127.0.0.1:5000";
 
 export default function Dashboard({ devicesPage = false } = {}) {
+  const [searchParams] = useSearchParams();
+  const searchTerm = (searchParams.get("search") || "").trim().toLowerCase();
   const [devices, setDevices] = useState([]);
   const [selectedDevice, setSelectedDevice] = useState(null);
   const [deviceStats, setDeviceStats] = useState({});
@@ -359,6 +362,11 @@ const errorColor = useColorModeValue("red.600", "red.100");
 
   // Dashboard statistics
   const total = devices.length;
+  const filteredDevices = devices.filter((device) =>
+    [device.name, device.ip_address, device.device_type].some((value) =>
+      String(value || "").toLowerCase().includes(searchTerm)
+    )
+  );
 
   const online = devices.filter(
     (device) => results[device.id]?.status === "Online"
@@ -668,9 +676,9 @@ const errorColor = useColorModeValue("red.600", "red.100");
 
         {loading ? (
           <Text color="gray.500">Loading devices...</Text>
-        ) : devices.length === 0 ? (
+        ) : filteredDevices.length === 0 ? (
           <Text color="gray.500">
-            No devices added yet. Click Add Device to get started.
+            {searchTerm ? "No devices match your search." : "No devices added yet. Click Add Device to get started."}
           </Text>
         ) : (
           <Box overflowX="auto">
@@ -693,7 +701,7 @@ const errorColor = useColorModeValue("red.600", "red.100");
                 <Text fontWeight="600" fontSize="sm">Actions</Text>
               </SimpleGrid>
 
-              {devices.map((device) => {
+              {filteredDevices.map((device) => {
   const result = results[device.id];
   const stats = deviceStats[device.id];
 
