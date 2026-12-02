@@ -21,7 +21,7 @@ import {
 import { MdDelete } from "react-icons/md";
 import MiniStatistics from "components/card/MiniStatistics";
 
-const API = process.env.REACT_APP_API_URL || "http://127.0.0.1:5000";
+const API = process.env.REACT_APP_API_URL || "http://localhost:5000";
 const apiFetch = (url, options = {}) => fetch(url, { ...options, credentials: "include" });
 
 export default function Dashboard({ devicesPage = false } = {}) {
