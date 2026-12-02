@@ -87,6 +87,7 @@ export default function AdminNavbar(props) {
 				}}
 				alignItems={{ xl: 'center' }}
 				mb={gap}>
+				{window.location.pathname !== '/admin/data-tables' && (
 				<Box mb={{ sm: '8px', md: '0px' }}>
 					<Breadcrumb>
 						<BreadcrumbItem color={secondaryText} fontSize='sm' mb='5px'>
@@ -121,6 +122,7 @@ export default function AdminNavbar(props) {
 						{brandText}
 					</Link>
 				</Box>
+				)}
 				<Box ms='auto' w={{ sm: '100%', md: 'unset' }}>
 					<AdminNavbarLinks
 						onOpen={props.onOpen}
