@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
 
-const API = process.env.REACT_APP_API_URL || "http://127.0.0.1:5000";
+const API = process.env.REACT_APP_API_URL || "http://localhost:5000";
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
