@@ -1,4 +1,5 @@
 import React from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import {
   IconButton,
   Input,
@@ -11,6 +12,16 @@ export function SearchBar(props) {
   // Pass the computed styles into the `__css` prop
   const { variant, background, children, placeholder, borderRadius, ...rest } =
     props;
+  const navigate = useNavigate();
+  const location = useLocation();
+  const searchValue = new URLSearchParams(location.search).get("search") || "";
+  const handleSearch = (event) => {
+    const value = event.target.value;
+    navigate({
+      pathname: "/admin/data-tables",
+      search: value ? "?search=" + encodeURIComponent(value) : ""
+    }, { replace: true });
+  };
   // Chakra Color Mode
   const searchIconColor = useColorModeValue("gray.700", "white");
   const inputBg = useColorModeValue("secondaryGray.300", "navy.900");
@@ -37,6 +48,9 @@ export function SearchBar(props) {
         }
       />
       <Input
+        value={searchValue}
+        onChange={handleSearch}
+        aria-label="Search network devices by name, IP address, or type"
         variant='search'
         fontSize='sm'
         bg={background ? background : inputBg}
