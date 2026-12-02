@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import routes from 'routes.js';
-import SignIn from 'views/auth/signIn';
 
 // Chakra imports
 import { Box, useColorModeValue } from '@chakra-ui/react';
@@ -57,7 +56,6 @@ export default function Auth() {
             <Box mx="auto" minH="100vh">
               <Routes>
                 {getRoutes(routes)}
-                <Route path="sign-in/default" element={<SignIn />} />
                 <Route
                   path="/"
                   element={<Navigate to="/auth/sign-in/default" replace />}
