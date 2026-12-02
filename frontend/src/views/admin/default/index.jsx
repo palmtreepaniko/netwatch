@@ -520,11 +520,9 @@ const errorColor = useColorModeValue("red.600", "red.100");
             {devicesPage ? "Network Devices" : "Network Overview"}
           </Heading>
 
-          {!devicesPage && (
-            <Text color="gray.500" mt="5px">
-              Monitor and manage your network devices.
-            </Text>
-          )}
+          <Text color="gray.500" mt="5px">
+            {devicesPage ? "View and manage your registered network devices." : "Monitor and manage your network devices."}
+          </Text>
         </Box>
 
         <Flex gap="10px">
