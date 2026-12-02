@@ -24,6 +24,7 @@ const API = "http://127.0.0.1:5000";
 
 export default function Dashboard() {
   const [devices, setDevices] = useState([]);
+  const [selectedDevice, setSelectedDevice] = useState(null);
   const [deviceStats, setDeviceStats] = useState({});
   const [results, setResults] = useState({});
   const [history, setHistory] = useState({});
@@ -383,6 +384,87 @@ const errorColor = useColorModeValue("red.600", "red.100");
         ).toFixed(2)
       : "0";
 
+  if (selectedDevice) {
+    const device = devices.find((item) => item.id === selectedDevice.id) || selectedDevice;
+
+    return (
+      <Box pt={{ base: "120px", md: "80px" }}>
+        <Flex align="center" gap="12px" mb="25px" wrap="wrap">
+          <Button variant="outline" borderRadius="12px" onClick={() => setSelectedDevice(null)}>
+            Back to Network Overview
+          </Button>
+          <Box>
+            <Heading size="lg" color={textColor}>{device.name}</Heading>
+            <Text color="gray.500" mt="4px">{device.ip_address} · {device.device_type}</Text>
+          </Box>
+        </Flex>
+
+        {error && (
+          <Box bg={errorBg} color={errorColor} p="12px" borderRadius="10px" mb="20px">
+            {error}
+          </Box>
+        )}
+
+        <Box bg={cardBg} p="25px" borderRadius="20px" boxShadow="sm">
+          <Flex justify="space-between" align="center" mb="20px" wrap="wrap" gap="10px">
+            <Box>
+              <Heading size="md" color={textColor}>TCP Services</Heading>
+              <Text color="gray.500" fontSize="sm" mt="5px">
+                Monitor individual TCP ports on this device.
+              </Text>
+            </Box>
+            <Button size="sm" colorScheme="purple" borderRadius="10px" onClick={() => toggleServiceForm(device.id)}>
+              {serviceForms[device.id] ? "Cancel" : "+ Add TCP Service"}
+            </Button>
+          </Flex>
+
+          {serviceForms[device.id] && (
+            <SimpleGrid columns={{ base: 1, md: 3 }} spacing="15px" mb="15px">
+              <FormControl>
+                <FormLabel>Service name</FormLabel>
+                <Input placeholder="e.g. SSH" value={serviceNames[device.id] || ""}
+                  onChange={(e) => setServiceNames((p) => ({ ...p, [device.id]: e.target.value }))} />
+              </FormControl>
+              <FormControl>
+                <FormLabel>TCP port</FormLabel>
+                <Input type="number" min="1" max="65535" placeholder="e.g. 22"
+                  value={servicePorts[device.id] || ""}
+                  onChange={(e) => setServicePorts((p) => ({ ...p, [device.id]: e.target.value }))} />
+              </FormControl>
+              <Flex align="end">
+                <Button colorScheme="purple" onClick={() => addService(device.id)}>Save Service</Button>
+              </Flex>
+            </SimpleGrid>
+          )}
+
+          {(device.services || []).length === 0 ? (
+            <Text color="gray.500" fontSize="sm">No TCP services configured for this device.</Text>
+          ) : (device.services || []).map((service) => (
+            <Flex key={service.id} align="center" justify="space-between" wrap="wrap" gap="10px"
+              py="12px" borderTop="1px solid" borderColor="gray.200">
+              <Box minW="120px">
+                <Text fontSize="sm" fontWeight="600" color={textColor}>{service.name}</Text>
+                <Text fontSize="xs" color="gray.500">TCP/{service.port}</Text>
+              </Box>
+              <Flex align="center" gap="10px">
+                <Badge colorScheme={service.status === "Online" ? "green" : service.status === "Offline" ? "red" : "gray"}>
+                  {service.status || "Unknown"}
+                </Badge>
+                <Text fontSize="xs" color="gray.500">
+                  {service.latency !== null && service.latency !== undefined ? `${service.latency} ms` : "N/A"}
+                </Text>
+                <Button size="xs" variant="outline" colorScheme="purple" isLoading={serviceChecking[service.id]}
+                  onClick={() => checkService(service.id)}>Check</Button>
+                <IconButton size="xs" variant="ghost" color={deleteButtonColor} aria-label="Delete TCP service"
+                  icon={<MdDelete size={16} />} onClick={() => deleteService(service.id)} />
+              </Flex>
+            </Flex>
+          ))}
+        </Box>
+      </Box>
+    );
+  }
+
   return (
     <Box pt={{ base: "120px", md: "80px" }}>
       {/* Page heading */}
@@ -641,6 +723,18 @@ const errorColor = useColorModeValue("red.600", "red.100");
           <Button
             size="sm"
             variant="outline"
+            colorScheme="purple"
+            borderRadius="10px"
+            px="10px"
+            fontWeight="500"
+            onClick={() => setSelectedDevice(device)}
+          >
+            Details
+          </Button>
+
+          <Button
+            size="sm"
+            variant="outline"
             color={historyButtonColor}
             borderColor={historyButtonBorder}
             _hover={{ bg: historyHoverBg }}
@@ -665,62 +759,6 @@ const errorColor = useColorModeValue("red.600", "red.100");
         </Flex>
       </SimpleGrid>
 
-
-      {/* TCP monitoring: added below the existing device row */}
-      <Box mt="12px" ml={{ base: 0, md: "12px" }} p="15px" bg={formBg} borderRadius="12px">
-        <Flex justify="space-between" align="center" wrap="wrap" gap="10px" mb="10px">
-          <Box>
-            <Heading size="sm" color={textColor}>TCP Services</Heading>
-            <Text fontSize="xs" color="gray.500" mt="3px">Monitor individual TCP ports on this device.</Text>
-          </Box>
-          <Button size="xs" variant="outline" colorScheme="purple" onClick={() => toggleServiceForm(device.id)}>
-            {serviceForms[device.id] ? "Cancel" : "+ Add TCP Service"}
-          </Button>
-        </Flex>
-
-        {serviceForms[device.id] && (
-          <SimpleGrid columns={{ base: 1, md: 3 }} spacing="10px" mb="12px">
-            <FormControl>
-              <FormLabel fontSize="xs">Service name</FormLabel>
-              <Input size="sm" placeholder="e.g. SSH" value={serviceNames[device.id] || ""}
-                onChange={(e) => setServiceNames((p) => ({ ...p, [device.id]: e.target.value }))} />
-            </FormControl>
-            <FormControl>
-              <FormLabel fontSize="xs">TCP port</FormLabel>
-              <Input size="sm" type="number" min="1" max="65535" placeholder="e.g. 22"
-                value={servicePorts[device.id] || ""}
-                onChange={(e) => setServicePorts((p) => ({ ...p, [device.id]: e.target.value }))} />
-            </FormControl>
-            <Flex align="end">
-              <Button size="sm" colorScheme="purple" onClick={() => addService(device.id)}>Save Service</Button>
-            </Flex>
-          </SimpleGrid>
-        )}
-
-        {(device.services || []).length === 0 ? (
-          <Text fontSize="sm" color="gray.500">No TCP services configured for this device.</Text>
-        ) : (device.services || []).map((service) => (
-          <Flex key={service.id} align="center" justify="space-between" wrap="wrap" gap="10px"
-            py="8px" borderTop="1px solid" borderColor="gray.200">
-            <Box minW="120px">
-              <Text fontSize="sm" fontWeight="600" color={textColor}>{service.name}</Text>
-              <Text fontSize="xs" color="gray.500">TCP/{service.port}</Text>
-            </Box>
-            <Flex align="center" gap="10px">
-              <Badge colorScheme={service.status === "Online" ? "green" : service.status === "Offline" ? "red" : "gray"}>
-                {service.status || "Unknown"}
-              </Badge>
-              <Text fontSize="xs" color="gray.500">
-                {service.latency !== null && service.latency !== undefined ? `${service.latency} ms` : "N/A"}
-              </Text>
-              <Button size="xs" variant="outline" colorScheme="purple" isLoading={serviceChecking[service.id]}
-                onClick={() => checkService(service.id)}>Check</Button>
-              <IconButton size="xs" variant="ghost" color={deleteButtonColor} aria-label="Delete TCP service"
-                icon={<MdDelete size={16} />} onClick={() => deleteService(service.id)} />
-            </Flex>
-          </Flex>
-        ))}
-      </Box>
 
       {/* Monitoring history */}
       {showHistory[device.id] && (
