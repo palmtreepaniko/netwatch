@@ -1,7 +1,8 @@
 // Chakra imports
-import { Box } from '@chakra-ui/react';
+import { Portal, Box, useDisclosure } from '@chakra-ui/react';
 import Footer from 'components/footer/FooterAdmin.js';
 // Layout components
+import Navbar from 'components/navbar/NavbarAdmin.js';
 import Sidebar from 'components/sidebar/Sidebar.js';
 import { SidebarContext } from 'contexts/SidebarContext';
 import React, { useState } from 'react';
@@ -12,10 +13,56 @@ import routes from 'routes.js';
 export default function Dashboard(props) {
   const { ...rest } = props;
   // states and functions
+  const [fixed] = useState(false);
   const [toggleSidebar, setToggleSidebar] = useState(false);
   // functions for changing the states from components
   const getRoute = () => {
     return window.location.pathname !== '/admin/full-screen-maps';
+  };
+  const getActiveRoute = (routes) => {
+    let activeRoute = 'Default Brand Text';
+    for (let i = 0; i < routes.length; i++) {
+      if (routes[i].collapse) {
+        const active = getActiveRoute(routes[i].items);
+        if (active !== activeRoute) return active;
+      } else if (routes[i].category) {
+        const active = getActiveRoute(routes[i].items);
+        if (active !== activeRoute) return active;
+      } else if (window.location.href.indexOf(routes[i].layout + routes[i].path) !== -1) {
+        return routes[i].name;
+      }
+    }
+    return activeRoute;
+  };
+  const getActiveNavbar = (routes) => {
+    let activeNavbar = false;
+    for (let i = 0; i < routes.length; i++) {
+      if (routes[i].collapse) {
+        const active = getActiveNavbar(routes[i].items);
+        if (active !== activeNavbar) return active;
+      } else if (routes[i].category) {
+        const active = getActiveNavbar(routes[i].items);
+        if (active !== activeNavbar) return active;
+      } else if (window.location.href.indexOf(routes[i].layout + routes[i].path) !== -1) {
+        return routes[i].secondary;
+      }
+    }
+    return activeNavbar;
+  };
+  const getActiveNavbarText = (routes) => {
+    let activeNavbar = false;
+    for (let i = 0; i < routes.length; i++) {
+      if (routes[i].collapse) {
+        const active = getActiveNavbarText(routes[i].items);
+        if (active !== activeNavbar) return active;
+      } else if (routes[i].category) {
+        const active = getActiveNavbarText(routes[i].items);
+        if (active !== activeNavbar) return active;
+      } else if (window.location.href.indexOf(routes[i].layout + routes[i].path) !== -1) {
+        return routes[i].messageNavbar;
+      }
+    }
+    return activeNavbar;
   };
   const getRoutes = (routes) => {
     return routes.map((route, key) => {
@@ -31,7 +78,7 @@ export default function Dashboard(props) {
       }
     });
   };
-  document.documentElement.dir = 'ltr';
+  const { onOpen } = useDisclosure();
   document.documentElement.dir = 'ltr';
   return (
     <Box>
@@ -57,12 +104,27 @@ export default function Dashboard(props) {
             transitionProperty="top, bottom, width"
             transitionTimingFunction="linear, linear, ease"
           >
+            <Portal>
+              <Box>
+                <Navbar
+                  onOpen={onOpen}
+                  logoText={'Netwatch'}
+                  brandText={getActiveRoute(routes)}
+                  secondary={getActiveNavbar(routes)}
+                  message={getActiveNavbarText(routes)}
+                  fixed={fixed}
+                  {...rest}
+                />
+              </Box>
+            </Portal>
+
             {getRoute() ? (
               <Box
                 mx="auto"
                 p={{ base: '20px', md: '30px' }}
                 pe="20px"
                 minH="100vh"
+                pt="50px"
               >
                 <Routes>
                   {getRoutes(routes)}
