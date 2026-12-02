@@ -28,6 +28,10 @@ export default function Dashboard() {
   const [results, setResults] = useState({});
   const [history, setHistory] = useState({});
   const [showHistory, setShowHistory] = useState({});
+  const [serviceForms, setServiceForms] = useState({});
+  const [serviceNames, setServiceNames] = useState({});
+  const [servicePorts, setServicePorts] = useState({});
+  const [serviceChecking, setServiceChecking] = useState({});
 
   const [showForm, setShowForm] = useState(false);
   const [name, setName] = useState("");
@@ -296,6 +300,59 @@ const errorColor = useColorModeValue("red.600", "red.100");
 
     if (!isVisible) {
       await loadHistory(id);
+    }
+  };
+
+
+  // TCP service controls
+  const toggleServiceForm = (id) => setServiceForms((p) => ({ ...p, [id]: !p[id] }));
+
+  const addService = async (deviceId) => {
+    const serviceName = (serviceNames[deviceId] || "").trim();
+    const port = Number(servicePorts[deviceId]);
+    if (!serviceName || !Number.isInteger(port) || port < 1 || port > 65535) {
+      setError("Enter a service name and a valid TCP port (1–65535).");
+      return;
+    }
+    try {
+      const response = await fetch(`${API}/api/devices/${deviceId}/services`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: serviceName, port }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Could not add TCP service.");
+      setServiceNames((p) => ({ ...p, [deviceId]: "" }));
+      setServicePorts((p) => ({ ...p, [deviceId]: "" }));
+      setServiceForms((p) => ({ ...p, [deviceId]: false }));
+      setError("");
+      await loadDevices();
+    } catch (error) {
+      setError(error.message || "Could not add TCP service.");
+    }
+  };
+
+  const deleteService = async (serviceId) => {
+    if (!window.confirm("Delete this TCP service monitor?")) return;
+    try {
+      const response = await fetch(`${API}/api/services/${serviceId}`, { method: "DELETE" });
+      if (!response.ok) throw new Error("Could not delete TCP service.");
+      await loadDevices();
+    } catch (error) {
+      setError(error.message || "Could not delete TCP service.");
+    }
+  };
+
+  const checkService = async (serviceId) => {
+    setServiceChecking((p) => ({ ...p, [serviceId]: true }));
+    try {
+      const response = await fetch(`${API}/api/services/${serviceId}/check`, { method: "POST" });
+      if (!response.ok) throw new Error("TCP service check failed.");
+      await loadDevices();
+    } catch (error) {
+      setError(error.message || "Could not check TCP service.");
+    } finally {
+      setServiceChecking((p) => ({ ...p, [serviceId]: false }));
     }
   };
 
@@ -607,6 +664,63 @@ const errorColor = useColorModeValue("red.600", "red.100");
           />
         </Flex>
       </SimpleGrid>
+
+
+      {/* TCP monitoring: added below the existing device row */}
+      <Box mt="12px" ml={{ base: 0, md: "12px" }} p="15px" bg={formBg} borderRadius="12px">
+        <Flex justify="space-between" align="center" wrap="wrap" gap="10px" mb="10px">
+          <Box>
+            <Heading size="sm" color={textColor}>TCP Services</Heading>
+            <Text fontSize="xs" color="gray.500" mt="3px">Monitor individual TCP ports on this device.</Text>
+          </Box>
+          <Button size="xs" variant="outline" colorScheme="purple" onClick={() => toggleServiceForm(device.id)}>
+            {serviceForms[device.id] ? "Cancel" : "+ Add TCP Service"}
+          </Button>
+        </Flex>
+
+        {serviceForms[device.id] && (
+          <SimpleGrid columns={{ base: 1, md: 3 }} spacing="10px" mb="12px">
+            <FormControl>
+              <FormLabel fontSize="xs">Service name</FormLabel>
+              <Input size="sm" placeholder="e.g. SSH" value={serviceNames[device.id] || ""}
+                onChange={(e) => setServiceNames((p) => ({ ...p, [device.id]: e.target.value }))} />
+            </FormControl>
+            <FormControl>
+              <FormLabel fontSize="xs">TCP port</FormLabel>
+              <Input size="sm" type="number" min="1" max="65535" placeholder="e.g. 22"
+                value={servicePorts[device.id] || ""}
+                onChange={(e) => setServicePorts((p) => ({ ...p, [device.id]: e.target.value }))} />
+            </FormControl>
+            <Flex align="end">
+              <Button size="sm" colorScheme="purple" onClick={() => addService(device.id)}>Save Service</Button>
+            </Flex>
+          </SimpleGrid>
+        )}
+
+        {(device.services || []).length === 0 ? (
+          <Text fontSize="sm" color="gray.500">No TCP services configured for this device.</Text>
+        ) : (device.services || []).map((service) => (
+          <Flex key={service.id} align="center" justify="space-between" wrap="wrap" gap="10px"
+            py="8px" borderTop="1px solid" borderColor="gray.200">
+            <Box minW="120px">
+              <Text fontSize="sm" fontWeight="600" color={textColor}>{service.name}</Text>
+              <Text fontSize="xs" color="gray.500">TCP/{service.port}</Text>
+            </Box>
+            <Flex align="center" gap="10px">
+              <Badge colorScheme={service.status === "Online" ? "green" : service.status === "Offline" ? "red" : "gray"}>
+                {service.status || "Unknown"}
+              </Badge>
+              <Text fontSize="xs" color="gray.500">
+                {service.latency !== null && service.latency !== undefined ? `${service.latency} ms` : "N/A"}
+              </Text>
+              <Button size="xs" variant="outline" colorScheme="purple" isLoading={serviceChecking[service.id]}
+                onClick={() => checkService(service.id)}>Check</Button>
+              <IconButton size="xs" variant="ghost" color={deleteButtonColor} aria-label="Delete TCP service"
+                icon={<MdDelete size={16} />} onClick={() => deleteService(service.id)} />
+            </Flex>
+          </Flex>
+        ))}
+      </Box>
 
       {/* Monitoring history */}
       {showHistory[device.id] && (
