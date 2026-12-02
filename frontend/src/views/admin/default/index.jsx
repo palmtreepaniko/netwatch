@@ -393,15 +393,55 @@ const errorColor = useColorModeValue("red.600", "red.100");
           <Button variant="outline" borderRadius="12px" onClick={() => setSelectedDevice(null)}>
             Back to Network Overview
           </Button>
-          <Box>
+          <Box flex="1">
             <Heading size="lg" color={textColor}>{device.name}</Heading>
             <Text color="gray.500" mt="4px">{device.ip_address} · {device.device_type}</Text>
           </Box>
+          <Button
+            size="sm"
+            bg={checkButtonBg}
+            color="white"
+            _hover={{ bg: checkButtonHover }}
+            borderRadius="10px"
+            isLoading={checking[device.id]}
+            onClick={() => checkDevice(device.id)}
+          >
+            Check Device
+          </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            color={historyButtonColor}
+            borderColor={historyButtonBorder}
+            _hover={{ bg: historyHoverBg }}
+            borderRadius="10px"
+            onClick={() => toggleHistory(device.id)}
+          >
+            {showHistory[device.id] ? "Hide History" : "History"}
+          </Button>
         </Flex>
 
         {error && (
           <Box bg={errorBg} color={errorColor} p="12px" borderRadius="10px" mb="20px">
             {error}
+          </Box>
+        )}
+
+        {showHistory[device.id] && (
+          <Box bg={cardBg} p="25px" borderRadius="20px" boxShadow="sm" mb="20px">
+            <Heading size="md" mb="15px" color={textColor}>Monitoring History</Heading>
+            {(history[device.id] || []).length === 0 ? (
+              <Text color="gray.500" fontSize="sm">No monitoring history available.</Text>
+            ) : (history[device.id] || []).map((item) => (
+              <Flex key={item.id} justify="space-between" py="8px" gap="12px" wrap="wrap"
+                borderBottom="1px solid" borderColor="gray.100">
+                <Badge colorScheme={item.status === "Online" ? "green" : "red"}>{item.status}</Badge>
+                <Text fontSize="sm" color="gray.500">
+                  {item.latency !== null ? `${item.latency} ms` : "N/A"}
+                </Text>
+                <Text fontSize="sm" color="gray.500">{item.checked_at}</Text>
+              </Flex>
+            ))}
           </Box>
         )}
 
@@ -706,46 +746,22 @@ const errorColor = useColorModeValue("red.600", "red.100");
 
         {/* Actions */}
         <Flex gap="6px" align="center" wrap="nowrap">
-          <Button
+          <IconButton
             size="sm"
-            bg={checkButtonBg}
-            color="white"
-            _hover={{ bg: checkButtonHover }}
-            borderRadius="10px"
-            px="10px"
-            fontWeight="500"
-            isLoading={checking[device.id]}
-            onClick={() => checkDevice(device.id)}
-          >
-            Check
-          </Button>
-
-          <Button
-            size="sm"
-            variant="outline"
-            colorScheme="purple"
-            borderRadius="10px"
-            px="10px"
-            fontWeight="500"
-            onClick={() => setSelectedDevice(device)}
-          >
-            Details
-          </Button>
-
-          <Button
-            size="sm"
-            variant="outline"
+            variant="ghost"
             color={historyButtonColor}
-            borderColor={historyButtonBorder}
             _hover={{ bg: historyHoverBg }}
             borderRadius="10px"
-            px="10px"
-            fontWeight="500"
-            onClick={() => toggleHistory(device.id)}
-          >
-            History
-          </Button>
-
+            aria-label="Device details"
+            title="Device details"
+            icon={
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"/>
+                <path d="m8.93 6.588-2.29.287-.082.38.45.083c.294.07.352.176.288.469l-.738 3.468c-.194.897.105 1.319.808 1.319.545 0 1.178-.252 1.465-.598l.088-.416c-.2.176-.492.246-.686.246-.275 0-.375-.193-.304-.533zM9 4.5a1 1 0 1 1-2 0 1 1 0 0 1 2 0"/>
+              </svg>
+            }
+            onClick={() => setSelectedDevice(device)}
+          />
           <IconButton
             size="sm"
             variant="ghost"
@@ -760,38 +776,6 @@ const errorColor = useColorModeValue("red.600", "red.100");
       </SimpleGrid>
 
 
-      {/* Monitoring history */}
-      {showHistory[device.id] && (
-        <Box mt="10px" p="15px" bg={cardBg} borderRadius="12px">
-          <Heading size="sm" mb="10px">
-            Monitoring History
-          </Heading>
-
-          {(history[device.id] || []).map((item) => (
-            <Flex
-              key={item.id}
-              justify="space-between"
-              py="6px"
-              borderBottom="1px solid"
-              borderColor="gray.100"
-            >
-              <Badge
-                colorScheme={item.status === "Online" ? "green" : "red"}
-              >
-                {item.status}
-              </Badge>
-
-              <Text fontSize="sm" color="gray.500">
-                {item.latency !== null ? `${item.latency} ms` : "N/A"}
-              </Text>
-
-              <Text fontSize="sm" color="gray.500">
-                {item.checked_at}
-              </Text>
-            </Flex>
-          ))}
-        </Box>
-      )}
     </Box>
   );
 })}
