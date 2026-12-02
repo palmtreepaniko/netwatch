@@ -2,6 +2,7 @@ import React from "react";
 import { Icon } from "@chakra-ui/react";
 import { MdBarChart, MdHome } from "react-icons/md";
 
+// Admin Imports
 import MainDashboard from "views/admin/default";
 import DataTables from "views/admin/dataTables";
 
